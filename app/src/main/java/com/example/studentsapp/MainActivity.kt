@@ -23,6 +23,12 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        val addStudentButton: Button = findViewById(R.id.student_details_add_student_button)
+        addStudentButton.setOnClickListener {
+            val intent = Intent(this, AddStudentActivity::class.java)
+            startActivity(intent)
+        }
+
         val recyclerView: RecyclerView = findViewById(R.id.student_list_rv)
         recyclerView.layoutManager = LinearLayoutManager(this)
 

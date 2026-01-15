@@ -1,3 +1,4 @@
+import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -5,6 +6,7 @@ import android.widget.CheckBox
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.studentsapp.R
+import com.example.studentsapp.StudentDetailsActivity
 import com.example.studentsapp.models.Model
 
 class StudentRecyclerAdapter : RecyclerView.Adapter<StudentRecyclerAdapter.StudentViewHolder>() {
@@ -31,6 +33,14 @@ class StudentRecyclerAdapter : RecyclerView.Adapter<StudentRecyclerAdapter.Stude
 
         holder.checkBox.setOnCheckedChangeListener { _, isChecked ->
             student.isChecked = isChecked
+        }
+
+        holder.itemView.setOnClickListener {
+            val context = holder.itemView.context
+            val intent = Intent(context, StudentDetailsActivity::class.java)
+
+            intent.putExtra("STUDENT_ID", student.id)
+            context.startActivity(intent)
         }
     }
 
