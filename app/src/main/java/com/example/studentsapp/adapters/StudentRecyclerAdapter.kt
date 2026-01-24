@@ -8,8 +8,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.studentsapp.R
 import com.example.studentsapp.StudentDetailsActivity
 import com.example.studentsapp.models.Model
+import com.example.studentsapp.models.Student
 
-class StudentRecyclerAdapter : RecyclerView.Adapter<StudentRecyclerAdapter.StudentViewHolder>() {
+class StudentRecyclerAdapter(private val students: MutableList<Student> = Model.data) : RecyclerView.Adapter<StudentRecyclerAdapter.StudentViewHolder>() {
     class StudentViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val nameTv: TextView = itemView.findViewById(R.id.student_row_name)
         val idTv: TextView = itemView.findViewById(R.id.student_row_id)
@@ -23,7 +24,7 @@ class StudentRecyclerAdapter : RecyclerView.Adapter<StudentRecyclerAdapter.Stude
     }
 
     override fun onBindViewHolder(holder: StudentViewHolder, position: Int) {
-        val student = Model.data[position]
+        val student = students[position]
 
         holder.nameTv.text = student.name
         holder.idTv.text = student.id
@@ -44,5 +45,14 @@ class StudentRecyclerAdapter : RecyclerView.Adapter<StudentRecyclerAdapter.Stude
         }
     }
 
-    override fun getItemCount(): Int = Model.data.size
+    override fun getItemCount(): Int = students.size
+
+    fun addStudent(student: Student) {
+        students.add(student)
+        notifyItemInserted(students.size - 1)
+    }
+
+    fun getStudents(): List<Student> {
+        return students
+    }
 }

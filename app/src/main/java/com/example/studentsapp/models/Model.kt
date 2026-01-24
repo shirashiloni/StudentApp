@@ -5,7 +5,7 @@ object Model {
 
     init {
         for (i in 0..50) {
-            data.add(Student("Student $i", "$i"))
+            data.add(Student("Student $i", "$i", "phone $i", "address $i"))
         }
     }
 }

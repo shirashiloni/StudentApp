@@ -2,38 +2,46 @@ package com.example.studentsapp
 
 import StudentRecyclerAdapter
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
-import android.widget.Button
-import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.studentsapp.models.Student
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class MainActivity : AppCompatActivity() {
+
+    private lateinit var recyclerView: RecyclerView
+    private val adapter = StudentRecyclerAdapter()
+
+    private val addStudentLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == RESULT_OK) {
+            val student = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                it.data?.getParcelableExtra("student", Student::class.java)
+            } else {
+                it.data?.getParcelableExtra<Student>("student")
+            }
+            if (student != null) {
+                adapter.addStudent(student)
+                recyclerView.smoothScrollToPosition(adapter.itemCount - 1)
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContentView(R.layout.activity_main)
-
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
 
         val addStudentButton: FloatingActionButton = findViewById(R.id.student_details_add_student_button)
         addStudentButton.setOnClickListener {
             val intent = Intent(this, AddStudentActivity::class.java)
-            startActivity(intent)
+            addStudentLauncher.launch(intent)
         }
 
-        val recyclerView: RecyclerView = findViewById(R.id.student_list_rv)
+        recyclerView = findViewById(R.id.student_list_rv)
         recyclerView.layoutManager = LinearLayoutManager(this)
-
-        val adapter = StudentRecyclerAdapter()
         recyclerView.adapter = adapter
     }
 }
