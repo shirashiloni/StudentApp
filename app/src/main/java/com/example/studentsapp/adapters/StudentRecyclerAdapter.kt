@@ -1,16 +1,21 @@
+import android.app.Activity
 import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.TextView
+import androidx.activity.result.ActivityResultLauncher
 import androidx.recyclerview.widget.RecyclerView
 import com.example.studentsapp.R
 import com.example.studentsapp.StudentDetailsActivity
 import com.example.studentsapp.models.Model
 import com.example.studentsapp.models.Student
 
-class StudentRecyclerAdapter(private val students: MutableList<Student> = Model.data) : RecyclerView.Adapter<StudentRecyclerAdapter.StudentViewHolder>() {
+class StudentRecyclerAdapter(
+    private val students: MutableList<Student> = Model.data,
+    private val detailsLauncher: ActivityResultLauncher<Intent>
+) : RecyclerView.Adapter<StudentRecyclerAdapter.StudentViewHolder>() {
     class StudentViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val nameTv: TextView = itemView.findViewById(R.id.student_row_name)
         val idTv: TextView = itemView.findViewById(R.id.student_row_id)
@@ -39,9 +44,8 @@ class StudentRecyclerAdapter(private val students: MutableList<Student> = Model.
         holder.itemView.setOnClickListener {
             val context = holder.itemView.context
             val intent = Intent(context, StudentDetailsActivity::class.java)
-
-            intent.putExtra("STUDENT_ID", student.id)
-            context.startActivity(intent)
+            intent.putExtra("student", student)
+            detailsLauncher.launch(intent)
         }
     }
 
@@ -50,6 +54,14 @@ class StudentRecyclerAdapter(private val students: MutableList<Student> = Model.
     fun addStudent(student: Student) {
         students.add(student)
         notifyItemInserted(students.size - 1)
+    }
+
+    fun updateStudent(originalStudent: Student, updatedStudent: Student) {
+        val index = students.indexOfFirst { it.id == originalStudent.id }
+        if (index != -1) {
+            students[index] = updatedStudent
+            notifyItemChanged(index)
+        }
     }
 
     fun getStudents(): List<Student> {

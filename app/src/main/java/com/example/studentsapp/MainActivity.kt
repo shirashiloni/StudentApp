@@ -14,18 +14,36 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 class MainActivity : AppCompatActivity() {
 
     private lateinit var recyclerView: RecyclerView
-    private val adapter = StudentRecyclerAdapter()
+    private lateinit var adapter: StudentRecyclerAdapter
 
     private val addStudentLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (it.resultCode == RESULT_OK) {
             val student = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 it.data?.getParcelableExtra("student", Student::class.java)
             } else {
-                it.data?.getParcelableExtra<Student>("student")
+                it.data?.getParcelableExtra("student")
             }
             if (student != null) {
                 adapter.addStudent(student)
                 recyclerView.smoothScrollToPosition(adapter.itemCount - 1)
+            }
+        }
+    }
+
+    private val detailsLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == RESULT_OK) {
+            val originalStudent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                it.data?.getParcelableExtra("original_student", Student::class.java)
+            } else {
+                it.data?.getParcelableExtra("original_student")
+            }
+            val updatedStudent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                it.data?.getParcelableExtra("updated_student", Student::class.java)
+            } else {
+                it.data?.getParcelableExtra("updated_student")
+            }
+            if (originalStudent != null && updatedStudent != null) {
+                adapter.updateStudent(originalStudent, updatedStudent)
             }
         }
     }
@@ -42,6 +60,7 @@ class MainActivity : AppCompatActivity() {
 
         recyclerView = findViewById(R.id.student_list_rv)
         recyclerView.layoutManager = LinearLayoutManager(this)
+        adapter = StudentRecyclerAdapter(detailsLauncher = detailsLauncher)
         recyclerView.adapter = adapter
     }
 }
