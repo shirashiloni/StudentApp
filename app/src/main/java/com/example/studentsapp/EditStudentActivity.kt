@@ -9,6 +9,8 @@ import android.widget.EditText
 import androidx.appcompat.app.AppCompatActivity
 import com.example.studentsapp.models.Student
 
+const val RESULT_DELETE = 2
+
 class EditStudentActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,6 +30,7 @@ class EditStudentActivity : AppCompatActivity() {
             val checkedCb: CheckBox = findViewById(R.id.edit_student_checkbox)
             val saveBtn: Button = findViewById(R.id.edit_student_save_btn)
             val cancelBtn: Button = findViewById(R.id.edit_student_cancel_btn)
+            val deleteBtn: Button = findViewById(R.id.edit_student_delete_btn)
 
             nameEt.setText(student.name)
             idEt.setText(student.id)
@@ -52,6 +55,13 @@ class EditStudentActivity : AppCompatActivity() {
 
             cancelBtn.setOnClickListener {
                 setResult(RESULT_CANCELED)
+                finish()
+            }
+
+            deleteBtn.setOnClickListener {
+                val resultIntent = Intent()
+                resultIntent.putExtra("student", student)
+                setResult(RESULT_DELETE, resultIntent)
                 finish()
             }
         }

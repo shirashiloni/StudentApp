@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import com.example.studentsapp.models.Student
+import com.example.studentsapp.RESULT_DELETE
 
 class StudentDetailsActivity : AppCompatActivity() {
 
@@ -21,12 +22,12 @@ class StudentDetailsActivity : AppCompatActivity() {
             val originalStudent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 it.data?.getParcelableExtra("original_student", Student::class.java)
             } else {
-                it.data?.getParcelableExtra("original_student")
+                it.data?.getParcelableExtra<Student>("original_student")
             }
             val updatedStudent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 it.data?.getParcelableExtra("updated_student", Student::class.java)
             } else {
-                it.data?.getParcelableExtra("updated_student")
+                it.data?.getParcelableExtra<Student>("updated_student")
             }
             if (originalStudent != null && updatedStudent != null) {
                 student = updatedStudent
@@ -36,6 +37,11 @@ class StudentDetailsActivity : AppCompatActivity() {
                 resultIntent.putExtra("updated_student", updatedStudent)
                 setResult(RESULT_OK, resultIntent)
             }
+        } else if (it.resultCode == RESULT_DELETE) {
+            val resultIntent = Intent()
+            resultIntent.putExtra("student", it.data?.getParcelableExtra<Student>("student"))
+            setResult(RESULT_DELETE, resultIntent)
+            finish()
         }
     }
 
@@ -46,7 +52,7 @@ class StudentDetailsActivity : AppCompatActivity() {
         student = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             intent.getParcelableExtra("student", Student::class.java)
         } else {
-            intent.getParcelableExtra("student")
+            intent.getParcelableExtra<Student>("student")
         }
 
         val toolbar: Toolbar = findViewById(R.id.student_details_toolbar)

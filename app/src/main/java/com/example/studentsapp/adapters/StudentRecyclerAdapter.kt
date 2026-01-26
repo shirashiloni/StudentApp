@@ -64,6 +64,14 @@ class StudentRecyclerAdapter(
         }
     }
 
+    fun deleteStudent(student: Student) {
+        val index = students.indexOfFirst { it.id == student.id }
+        if (index != -1) {
+            students.removeAt(index)
+            notifyItemRemoved(index)
+        }
+    }
+
     fun getStudents(): List<Student> {
         return students
     }

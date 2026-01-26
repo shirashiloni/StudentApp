@@ -21,7 +21,7 @@ class MainActivity : AppCompatActivity() {
             val student = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 it.data?.getParcelableExtra("student", Student::class.java)
             } else {
-                it.data?.getParcelableExtra("student")
+                it.data?.getParcelableExtra<Student>("student")
             }
             if (student != null) {
                 adapter.addStudent(student)
@@ -35,15 +35,24 @@ class MainActivity : AppCompatActivity() {
             val originalStudent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 it.data?.getParcelableExtra("original_student", Student::class.java)
             } else {
-                it.data?.getParcelableExtra("original_student")
+                it.data?.getParcelableExtra<Student>("original_student")
             }
             val updatedStudent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 it.data?.getParcelableExtra("updated_student", Student::class.java)
             } else {
-                it.data?.getParcelableExtra("updated_student")
+                it.data?.getParcelableExtra<Student>("updated_student")
             }
             if (originalStudent != null && updatedStudent != null) {
                 adapter.updateStudent(originalStudent, updatedStudent)
+            }
+        } else if (it.resultCode == RESULT_DELETE) {
+            val student = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                it.data?.getParcelableExtra("student", Student::class.java)
+            } else {
+                it.data?.getParcelableExtra<Student>("student")
+            }
+            if (student != null) {
+                adapter.deleteStudent(student)
             }
         }
     }
